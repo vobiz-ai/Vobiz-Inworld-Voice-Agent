@@ -9,7 +9,7 @@ goodbye ends the call.
 |---|---|
 | Telephony | Vobiz bidirectional `<Stream>`, 8 kHz mu-law |
 | Hearing | Inworld streaming speech-to-text, `inworld/inworld-stt-1`, with end-of-turn detection |
-| Reply | Gemini `gemini-3.5-flash`, thinking off; `gemini-3.5-flash-lite` as fallback |
+| Reply | Gemini `gemini-3.5-flash-lite`, minimal thinking; `gemini-3.6-flash` as fallback |
 | Voice | Inworld streaming text-to-speech, `inworld-tts-2`, voice `Ashley` |
 | Audio | Inworld speaks 8 kHz mu-law, which Vobiz plays as it is. The caller's audio is decoded to 16-bit PCM for Inworld STT, at the same 8 kHz: nothing is resampled |
 | Languages | English and Hindi built in; any of the 30 languages Inworld STT hears, set by `AGENT_LANGUAGE` |
@@ -222,7 +222,7 @@ Outbound calls are billed and ring a real phone; call only numbers you may call.
 | `VOBIZ_AUTH_ID` / `VOBIZ_AUTH_TOKEN` | unset | Vobiz API credentials; with the token set, `/answer` checks Vobiz's signature |
 | `VOBIZ_NUMBER` | unset | Your Vobiz number, for `link_number.py` |
 | `FROM_NUMBER` / `TO_NUMBER` | unset | Outbound test calls with `call.py` |
-| `SYSTEM_PROMPT` | demo phone prompt | Agent instructions |
+| `SYSTEM_PROMPT` | demo phone prompt | Agent instructions. The default answers general questions and declines business details (hours, prices, orders) |
 | `GREETING` | Vobiz + Inworld greeting | First thing the caller hears |
 | `GOODBYE` | `Thanks for calling. Goodbye!` | Said when the agent closes the call |
 | `REPROMPT` | `Are you still there?` | Said once after `NO_INPUT_S` of silence |
@@ -238,8 +238,8 @@ Outbound calls are billed and ring a real phone; call only numbers you may call.
 | `INWORLD_TTS_LANGUAGE` | `AGENT_LANGUAGE` | Accent and how numbers are read, BCP-47: `en-IN`, `en-GB`, `hi-IN`, ... (`en` is `en-US`) |
 | `INWORLD_TTS_REGION` | `us` | `us`, `eu` or `in`: where Inworld generates the voice. `eu` and `in` are Enterprise regions |
 | `INWORLD_TTS_API_KEY` | unset | Required with `INWORLD_TTS_REGION` `eu` or `in`: a key from that region's Portal |
-| `LLM_MODEL` | `gemini-3.5-flash` | Gemini model |
-| `LLM_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Asked when the main model fails or stalls |
+| `LLM_MODEL` | `gemini-3.5-flash-lite` | Gemini model |
+| `LLM_FALLBACK_MODEL` | `gemini-3.6-flash` | Asked when the main model fails or stalls |
 | `LLM_THINKING` | `off` | Gemini thinking: `off` is fastest for voice; `minimal`, `low`, `medium`, `high` think more (flash-lite models use `minimal` when this is `off`) |
 | `MAX_REPLY_TOKENS` | `200` | Longest reply |
 | `BARGE_IN_MS` | `300` | Caller speech that interrupts the agent |
@@ -344,7 +344,7 @@ the line's noise floor, threshold and peak level, for tuning `BARGE_IN_MS`.
 | Agent is silent; log shows an Inworld 401 or `Unauthenticated` | Check `INWORLD_API_KEY`: paste the copied key as it is (do not Base64-encode it again), and use a Standard key, not a Realtime-only one |
 | Greeting never plays; log shows an `Inworld TTS error` about the voice | `INWORLD_VOICE` is not a voice in your workspace; pick one from the Portal's TTS Playground |
 | Log shows `Inworld TTS error 8` | Inworld's concurrent-generation limit for your plan is reached; upgrade the plan or lower `MAX_CALLS` |
-| Log shows `asking gemini-3.5-flash-lite` often | The main Gemini model is overloaded or rate-limited (429 on free keys); use a paid key or another `LLM_MODEL` |
+| Log shows `asking gemini-3.6-flash` often | The main Gemini model is overloaded or rate-limited (429 on free keys); use a paid key or another `LLM_MODEL` |
 | Agent cuts the caller off | Raise `END_OF_TURN_THRESHOLD` or `MAX_TURN_SILENCE_MS` |
 | Noise interrupts the agent | Raise `BARGE_IN_MS` |
 | Caller cannot interrupt | Lower `BARGE_IN_MS`; check the end-of-call level log |

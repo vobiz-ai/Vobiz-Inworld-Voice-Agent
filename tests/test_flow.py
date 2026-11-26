@@ -251,7 +251,7 @@ def test_a_failed_reply_is_never_dead_air():
         media(ws, QUIET, 2)
         assert recv_until(ws, "checkpoint")[-1]["name"] == "turn-3"
 
-    assert llm.models == ["gemini-3.5-flash", "gemini-3.5-flash-lite"]  # then the fallback model
+    assert llm.models == ["gemini-3.5-flash-lite", "gemini-3.6-flash"]  # then the fallback model
     assert tts.texts[1] == [PHRASES["en"]["fallback"] + " "]
 
 

@@ -235,6 +235,7 @@ def test_thinking_is_off_for_flash_and_minimal_for_lite():
     llm = LLM(Config("k", "g"))  # thinking "off" by default
     assert llm.thinking_for("gemini-3.5-flash").thinking_budget == 0
     assert llm.thinking_for("gemini-3.5-flash-lite").thinking_level.value.lower() == "minimal"
+    assert llm.thinking_for("gemini-3.6-flash").thinking_budget == 0  # the fallback accepts a zero budget
     assert LLM(Config("k", "g", llm_thinking="low")).thinking_for("gemini-3.5-flash").thinking_level.value.lower() == "low"
 
 
@@ -256,6 +257,8 @@ def test_config_load_validates_the_environment(monkeypatch):
     assert cfg.stt_url == "wss://api.inworld.ai/stt/v1/transcribe:streamBidirectional"
     assert cfg.tts_url == "wss://api.inworld.ai/tts/v1/voice:streamBidirectional"
     assert cfg.stt_model == "inworld/inworld-stt-1" and cfg.tts_model == "inworld-tts-2"
+    assert cfg.llm_model == "gemini-3.5-flash-lite" and cfg.llm_fallback_model == "gemini-3.6-flash"
+    assert "Answer general knowledge questions" in cfg.system_prompt  # flash-lite refuses them otherwise
     assert cfg.voice_language == "en"
     assert cfg.tts_api_key == "k"
     monkeypatch.setenv("INWORLD_TTS_REGION", "in")

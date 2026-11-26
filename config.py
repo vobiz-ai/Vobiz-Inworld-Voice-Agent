@@ -13,10 +13,12 @@ DEFAULT_SYSTEM_PROMPT = (
     "replies. Be warm, brief and natural: one or two short spoken sentences per reply, one "
     "question at a time. Never use markdown, lists, emojis or stage directions. Say numbers, "
     "dates, times and amounts the way a person says them. Repeat back names, numbers and dates "
-    "to confirm them. This is a demo line: you have no information about any business's hours, "
-    "prices, policies, orders or accounts. If the caller asks for such details, say you don't "
-    "have that information on this line and offer to help with something else. Never invent "
-    "facts."
+    "to confirm them. Answer general knowledge questions from what you know, for example about "
+    "well-known people, places, history, science, sport or how things work. This is a demo line "
+    "that is not connected to any company systems, so you cannot see a specific business's "
+    "hours, prices, policies, orders or accounts: if the caller asks for those, say you do not "
+    "have that information on this line and offer to help with something else. If you are not "
+    "sure of a fact, say so rather than guess."
 )
 
 # The 30 languages Inworld STT (`inworld/inworld-stt-1`) hears, by the ISO 639 code it takes.
@@ -84,8 +86,8 @@ class Config:
     max_turn_silence_ms: int = 768  # silence that ends the turn even when Inworld is unsure
     min_end_of_turn_silence_ms: int = 0  # silence before Inworld checks for the end; 0 = its default
     # Gemini writes the reply.
-    llm_model: str = "gemini-3.5-flash"
-    llm_fallback_model: str = "gemini-3.5-flash-lite"  # asked when the main model fails or stalls
+    llm_model: str = "gemini-3.5-flash-lite"  # the fastest to start replying (~0.5 s on calls)
+    llm_fallback_model: str = "gemini-3.6-flash"  # asked when the main model fails or stalls
     llm_thinking: str = "off"  # off (fastest for voice) | minimal | low | medium | high
     max_reply_tokens: int = 200
     # Inworld speaks the reply.
