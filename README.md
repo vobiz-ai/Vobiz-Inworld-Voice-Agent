@@ -14,6 +14,7 @@ goodbye ends the call.
 | Audio | Inworld speaks 8 kHz mu-law, which Vobiz plays as it is. The caller's audio is decoded to 16-bit PCM for Inworld STT, at the same 8 kHz: nothing is resampled |
 | Languages | English and Hindi built in; any of the 30 languages Inworld STT hears, set by `AGENT_LANGUAGE` |
 | Stack | Python 3.11+, FastAPI, WebSockets |
+| Models checked | 27 Nov 2026, against each provider's live model list: the newest Inworld speech models, and the Gemini models that start replying fastest |
 
 ---
 
