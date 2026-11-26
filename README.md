@@ -110,7 +110,8 @@ sequenceDiagram
   Hindi, has Inworld hear and speak Hindi, and ends the call on Hindi goodbyes ("बाय", "अलविदा").
 - **Instant greeting** from an Inworld TTS socket opened before the call arrives.
 - **Never dead air**: an overloaded Gemini model falls back to a second one, a dropped Inworld
-  socket is reopened, and a failed reply becomes a short "could you say that again?".
+  socket is reopened, and a failed reply, or one that freezes after its first words, becomes a
+  short "could you say that again?".
 - **Secure by default**: a secret in the media socket path, checked before the socket is
   accepted, and Vobiz webhook signatures (`X-Vobiz-Signature-V3`) verified on `/answer`.
 - **Per-turn latency, playback-gap and line-level logs** for tuning.
@@ -262,12 +263,13 @@ end-of-call log line (noise floor, threshold, peak) first.
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest                 # 48 tests, no network or keys
+python -m pytest                 # 49 tests, no network or keys
 ```
 
 The tests run whole calls against a fake Vobiz, a fake Inworld and a fake Gemini: greeting, a full
 turn, noise not interrupting, speech interrupting, a dropped reply to noise, a caller who carries
-on after a pause, goodbye and hang-up (English and Hindi), silence, a failed reply, signatures,
+on after a pause, goodbye and hang-up (English and Hindi), silence, a failed reply, a reply that
+freezes after its first words, signatures,
 the media socket and the settings. Unit tests check the Inworld messages: the speech-to-text
 session config and results, the text-to-speech context lifecycle (create, text, close, cancel),
 audio routing, and the mu-law to 16-bit PCM decoding.
@@ -324,7 +326,7 @@ tests/            Unit and whole-call tests with fakes
 | Caller pauses mid-sentence | Inworld waits until its end-of-turn model is confident, or `MAX_TURN_SILENCE_MS` passes. If the caller carries on before the reply is heard, the reply is dropped and both parts are answered together |
 | Caller says goodbye | The agent says a short goodbye and hangs up once it has played; talking over it keeps the call going. "How do you say goodbye in Hindi?" is a question, not a goodbye |
 | Silence | After `NO_INPUT_S` the agent asks "Are you still there?", then closes the call politely |
-| Gemini is overloaded or slow | If the main model has not started replying within 2.5 s, the fallback model is asked; if both fail, the agent asks the caller to repeat |
+| Gemini is overloaded or slow | If the main model has not started replying within 2.5 s, the fallback model is asked; if both fail, the agent asks the caller to repeat. A reply that stops sending text for 2.5 s after it started is treated the same way, so the caller is never left in silence |
 
 At the end of each call the log prints the number of turns, interruptions and dropped turns, and
 the line's noise floor, threshold and peak level, for tuning `BARGE_IN_MS`.

@@ -12,6 +12,7 @@ import pytest
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
+import bridge
 from app import create_app
 from config import PHRASES, Config
 from inworld_stt import Event
@@ -50,7 +51,7 @@ class FakeSTT:
 
 class FakeLLM:
     """Scripted Gemini: the reply is chosen by a phrase in the caller's words. A reply can also be
-    "hang" (never starts) or an exception."""
+    "hang" (never starts), ("stall", words) (those words, then nothing more) or an exception."""
 
     def __init__(self, replies):
         self.replies = replies
@@ -70,13 +71,17 @@ class FakeLLM:
             await asyncio.Event().wait()
         if isinstance(chunks, Exception):
             raise chunks
+        if isinstance(chunks, tuple) and chunks[0] == "stall":
+            for chunk in chunks[1]:
+                yield chunk
+            await asyncio.Event().wait()
         for chunk in chunks:
             yield chunk
 
 
 class FakeStream:
     def __init__(self, texts):
-        self.sent, self.done = [], asyncio.Event()
+        self.sent, self.done, self.cancelled = [], asyncio.Event(), False
         texts.append(self.sent)
 
     async def feed(self, text):
@@ -87,9 +92,12 @@ class FakeStream:
 
     async def audio(self):
         await self.done.wait()
-        yield b"\x7f" * 400  # 2 full frames + an 80-byte tail
+        if not self.cancelled:
+            yield b"\x7f" * 400  # 2 full frames + an 80-byte tail
 
     async def close(self):
+        if not self.done.is_set():
+            self.cancelled = True  # like Inworld's cancelContext: unspoken text is never spoken
         self.done.set()
 
 
@@ -253,6 +261,20 @@ def test_a_failed_reply_is_never_dead_air():
 
     assert llm.models == ["gemini-3.5-flash-lite", "gemini-3.6-flash"]  # then the fallback model
     assert tts.texts[1] == [PHRASES["en"]["fallback"] + " "]
+
+
+def test_a_reply_that_freezes_after_its_first_words_is_not_dead_air(monkeypatch):
+    monkeypatch.setattr(bridge, "NEXT_TEXT_TIMEOUT_S", 0.3)
+    script = [Event("final", "What is the capital of China?"), Event("end")]
+    app, tts, llm, _ = make(script, {"China": ("stall", ["The capital of China is"])})
+    with TestClient(app) as client, client.websocket_connect(f"/media/{SECRET}") as ws:
+        greeted(ws)
+        media(ws, QUIET, 2)
+        assert recv_until(ws, "checkpoint")[-1]["name"] == "turn-3"  # the reply's turn never played
+
+    assert llm.models == ["gemini-3.5-flash-lite"]  # the frozen reply is not asked again
+    assert tts.texts[1] == ["The capital of China is"]  # sent to Inworld, then cancelled unspoken
+    assert tts.texts[2] == [PHRASES["en"]["fallback"] + " "]  # the caller is asked to repeat
 
 
 @pytest.mark.parametrize("path, settings, code", [
