@@ -40,7 +40,8 @@ def main() -> None:
     if not auth_id or not token:
         sys.exit("Set VOBIZ_AUTH_ID and VOBIZ_AUTH_TOKEN in .env")
     if not args.number or "X" in args.number.upper():
-        sys.exit("Set --number (or VOBIZ_NUMBER) to your Vobiz number, e.g. +919876543210")
+        sys.exit("Set --number (or VOBIZ_NUMBER) to your Vobiz number in E.164 format: "
+                 "+, the country code, then the number")
     session = requests.Session()
     session.headers.update({"X-Auth-ID": auth_id, "X-Auth-Token": token,
                             "Content-Type": "application/json"})

@@ -371,7 +371,9 @@ the line's noise floor, threshold and peak level, for tuning `BARGE_IN_MS`.
   a paid key for real traffic.
 - The app stores no audio or transcripts. The log prints the caller's and the agent's words
   unless `LOG_TRANSCRIPTS=false`, and never prints phone numbers or keys.
-- Host the app near Vobiz media (Mumbai for Indian numbers): a tunnel adds a network hop.
+- Host the app close to Inworld's US region, where its speech-to-text runs: each reply makes two
+  round trips between the app and Inworld, and only one between Vobiz and the app. A tunnel adds
+  a network hop.
 
 ---
 
