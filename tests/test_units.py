@@ -256,7 +256,7 @@ def test_config_load_validates_the_environment(monkeypatch):
     assert cfg.public_hostname == "agent.example.com"
     assert cfg.stt_url == "wss://api.inworld.ai/stt/v1/transcribe:streamBidirectional"
     assert cfg.tts_url == "wss://api.inworld.ai/tts/v1/voice:streamBidirectional"
-    assert cfg.stt_model == "inworld/inworld-stt-1" and cfg.tts_model == "inworld-tts-2"
+    assert cfg.stt_model == "inworld/inworld-stt-1" and cfg.tts_model == "inworld-tts-2-flash"
     assert cfg.llm_model == "gemini-3.5-flash-lite" and cfg.llm_fallback_model == "gemini-3.6-flash"
     assert "Answer general knowledge questions" in cfg.system_prompt  # flash-lite refuses them otherwise
     assert cfg.voice_language == "en"

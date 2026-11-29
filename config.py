@@ -91,7 +91,7 @@ class Config:
     llm_thinking: str = "off"  # off (fastest for voice) | minimal | low | medium | high
     max_reply_tokens: int = 200
     # Inworld speaks the reply.
-    tts_model: str = "inworld-tts-2"
+    tts_model: str = "inworld-tts-2-flash"  # lowest latency; inworld-tts-2 is the most natural
     voice: str = "Ashley"
     speaking_rate: float = 1.0  # 0.5-1.5
     tts_language: str = ""  # BCP-47, e.g. en-IN or hi-IN; empty = the agent language's default locale
