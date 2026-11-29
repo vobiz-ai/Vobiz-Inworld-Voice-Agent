@@ -1,5 +1,7 @@
 # Vobiz × Inworld Voice Agent
 
+[![tests](https://github.com/vobiz-ai/Vobiz-Inworld-Voice-Agent/actions/workflows/tests.yml/badge.svg)](https://github.com/vobiz-ai/Vobiz-Inworld-Voice-Agent/actions/workflows/tests.yml)
+
 A real-time phone agent on a [Vobiz](https://vobiz.ai) number. **[Inworld](https://inworld.ai)**
 hears the caller, decides when they have finished and speaks the reply; **Gemini** writes it.
 Callers can interrupt at any time, background noise does not cut the agent off, and saying
@@ -10,7 +12,7 @@ goodbye ends the call.
 | Telephony | Vobiz bidirectional `<Stream>`, 8 kHz mu-law |
 | Hearing | Inworld streaming speech-to-text, `inworld/inworld-stt-1`, with end-of-turn detection |
 | Reply | Gemini `gemini-3.5-flash-lite`, minimal thinking; `gemini-3.6-flash` as fallback |
-| Voice | Inworld streaming text-to-speech, `inworld-tts-2`, voice `Ashley` |
+| Voice | Inworld streaming text-to-speech, `inworld-tts-2-flash` (lowest latency), voice `Ashley` |
 | Audio | Inworld speaks 8 kHz mu-law, which Vobiz plays as it is. The caller's audio is decoded to 16-bit PCM for Inworld STT, at the same 8 kHz: nothing is resampled |
 | Languages | English and Hindi built in; any of the 30 languages Inworld STT hears, set by `AGENT_LANGUAGE` |
 | Stack | Python 3.11+, FastAPI, WebSockets |
@@ -234,7 +236,7 @@ Outbound calls are billed and ring a real phone; call only numbers you may call.
 | `END_OF_TURN_THRESHOLD` | `0.4` | Confidence (0–1) Inworld needs to end the caller's turn; higher waits longer through pauses |
 | `MAX_TURN_SILENCE_MS` | `768` | Silence that ends the turn even when Inworld is unsure (20–5000, in 96 ms steps) |
 | `MIN_END_OF_TURN_SILENCE_MS` | Inworld's | Silence before Inworld checks whether the turn has ended (20–`MAX_TURN_SILENCE_MS`) |
-| `INWORLD_TTS_MODEL` | `inworld-tts-2` | `inworld-tts-2` (most natural) or `inworld-tts-2-flash` (lowest latency) |
+| `INWORLD_TTS_MODEL` | `inworld-tts-2-flash` | `inworld-tts-2-flash` (lowest latency) or `inworld-tts-2` (most natural) |
 | `INWORLD_VOICE` | `Ashley` | Any voice in your Inworld workspace, including cloned and designed voices |
 | `SPEAKING_RATE` | `1.0` | 0.5–1.5 |
 | `INWORLD_TTS_LANGUAGE` | `AGENT_LANGUAGE` | Accent and how numbers are read, BCP-47: `en-IN`, `en-GB`, `hi-IN`, ... (`en` is `en-US`) |
